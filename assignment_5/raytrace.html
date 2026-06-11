@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ray Tracing</title>
+  <script type="text/javascript" src="raytrace.js"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at top, #1e1e1e 0%, #0d0d0d 100%);
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #f0f0f0;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1, h2 {
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: #f9f9f9;
+      margin: 20px 0 10px 0;
+    }
+
+    h2 {
+      font-size: 22px;
+    }
+
+    #RayTracing {
+      margin: 20px auto;
+      display: block;
+      border-radius: 10px;
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.25),
+                  0 0 10px rgba(0, 255, 255, 0.1);
+      border: 1px solid rgba(0, 255, 255, 0.2);
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    /* Shading row layout */
+    .shading-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .shading-row p {
+      font-size: 17px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    button {
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #0b0000;
+      background: rgb(105, 201, 225);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 12px rgba(0, 204, 153, 0.6);
+    }
+
+    .sliders {
+      margin-top: 25px;
+    }
+
+    .sliders label {
+      font-size: 16px;
+      font-weight: 500;
+      color: #ccc;
+      margin-right: 12px;
+    }
+
+    .sliders input[type="range"] {
+      width: 320px;
+      height: 6px;
+      border-radius: 5px;
+      background: #333;
+      outline: none;
+      accent-color: #00cc99;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .sliders input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #00cc99;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .sliders input[type="range"]::-webkit-slider-thumb:hover {
+      background: #00ffcc;
+    }
+
+    h3 {
+      margin-top: 20px;
+      font-weight: 600;
+      color: #00cc99;
+    }
+  </style>
+</head>
+<body onload="webGLStart();">
+  <h2>WebGL Ray Tracing</h2>
+
+  <canvas id="RayTracing" width="600" height="600"></canvas>
+
+  <div class="controls">
+    <div class="shading-row">
+      <p>Shading Mode :</p>
+      <div class="buttons">
+        <button onclick="setChoice(1)">Phong</button>
+        <button onclick="setChoice(2)">Phong + Reflection</button>
+        <button onclick="setChoice(3)">Phong + Shadow</button>
+        <button onclick="setChoice(4)">Phong + Shadow + Reflection</button>
+      </div>
+    </div>
+
+    <div class="sliders">
+      <label for="LightSlider">Move Light :</label>
+      <input type="range" min="-10.0" max="10.0" value="0.0" id="LightSlider" />
+    </div>
+  </div>
+</body>
+</html>

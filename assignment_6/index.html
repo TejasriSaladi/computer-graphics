@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cubes</title>
+
+    <style>
+        body { 
+            margin: 0; 
+            overflow: hidden; 
+            background-color: #111; 
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        canvas { 
+            display: block; 
+        }
+
+        #ui {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #00ffcc;
+            pointer-events: none;
+            text-shadow: 0 0 5px #00ffcc;
+        }
+
+        #pauseBtn {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            z-index: 50;
+
+            font-size: 22px;
+            font-weight: bold;
+            padding: 14px 32px;
+
+            color: #00f6ff;
+            background: rgba(0, 255, 255, 0.10);
+            border: 2px solid #00eaff;
+
+            border-radius: 10px;
+            cursor: pointer;
+
+            text-shadow: 0 0 8px #00eaff;
+            box-shadow: 0 0 15px #00eaffaa, inset 0 0 8px #00eaff55;
+
+            backdrop-filter: blur(4px);
+            transition: 0.2s ease-in-out;
+        }
+
+        #pauseBtn:hover {
+            background: rgba(0, 255, 255, 0.18);
+            box-shadow: 0 0 20px #00eaffdd, inset 0 0 12px #00eaff77;
+            transform: scale(1.05);
+        }
+
+        #pauseBtn:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="ui">
+        <h1>CYBER // MONOLITH</h1>
+        <p>Drag to Orbit | Scroll to Zoom</p>
+    </div>
+
+    <button id="pauseBtn">Pause</button>
+
+    <canvas id="glcanvas"></canvas>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gl-matrix/2.8.1/gl-matrix-min.js"></script>
+
+    <script src="main.js"></script>
+
+</body>
+</html>

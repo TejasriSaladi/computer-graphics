@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CS360 | Computer Graphics</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#c9d1d9; --muted:#8b949e;
+      --link:#58a6ff; --link-hover:#79c0ff; --row-hover:rgba(177,186,196,0.12);
+      --pill:#21262d; --green:#7ee787; --purple:#d2a8ff; --yellow:#e3b341; --red:#ff7b72; --blue:#79c0ff;
+      --code-bg:#0b1320;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; background:var(--bg); color:var(--text);
+      font:14px/1.5 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";}
+    a{color:var(--link); text-decoration:none}
+    a:hover{color:var(--link-hover); text-decoration:underline}
+    .container{max-width:1100px; margin:24px auto; padding:0 16px}
+
+    .repo-header{display:flex; align-items:center; gap:10px; margin-bottom:8px; font-size:20px; font-weight:600;}
+    .repo-header .owner{color:var(--muted); font-weight:400}
+    .repo-desc{color:var(--muted); margin-bottom:16px}
+
+    .toolbar{
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+      background:var(--panel); border:1px solid var(--border); border-radius:6px;
+      padding:10px 12px; margin-bottom:16px;
+    }
+    .pill{background:var(--pill); border:1px solid var(--border); color:var(--text); padding:4px 8px; border-radius:999px; font-size:12px;}
+    .spacer{flex:1}
+
+    /* Split layout with draggable handle */
+    .split{
+      display:flex; gap:0; min-height: 480px;
+      border:1px solid var(--border); border-radius:6px; overflow:hidden; background:var(--panel);
+    }
+    .left-pane{
+      width: 44%; min-width: 240px; max-width: 80%;
+      border-right:1px solid var(--border);
+      display:flex; flex-direction:column;
+    }
+    .handle{
+      width:6px; cursor:col-resize; background:transparent;
+    }
+    .handle:hover, .handle.dragging{background: rgba(47,129,247,0.25)}
+    .right-pane{
+      flex:1; min-width: 240px; display:flex; flex-direction:column;
+    }
+
+    /* File list */
+    .file-head,.file-row{
+      display:grid; grid-template-columns: 28px 1fr; gap:12px; align-items:center;
+    }
+    .file-head{
+      padding:10px 12px; border-bottom:1px solid var(--border); color:var(--muted); font-size:12px; letter-spacing:.02em;
+    }
+    .file-row{
+      padding:10px 12px; border-top:1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+    }
+    .file-row:hover{background:var(--row-hover)}
+    .icon{width:16px; height:16px; display:flex; align-items:center; justify-content:center; color:#8b949e; font-size:14px;}
+    .name{display:flex; align-items:center; gap:8px; min-width:0;}
+    .name a{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    .dir a{color:var(--green); font-weight:600}
+    .file a{color:var(--text)}
+    .toggle{cursor:pointer}
+    .children{display:none}
+    .children.open{display:block}
+    .children .file-row{padding-left:40px}
+    .ico-dir::before{content:"\1F4C1"}
+    .ico-js::before{content:"\1F41D"}  /* simple icon for JS */
+    .ico-html::before{content:"\1F4D1"} /* simple icon for HTML */
+
+    .left-header{
+      padding:10px 12px; border-bottom:1px solid var(--border); color:var(--muted);
+      display:flex; align-items:center; gap:8px; font-size:13px;
+    }
+
+    /* Right: Code preview */
+    .viewer-head{display:flex; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid var(--border); color:var(--muted); font-size:13px;}
+    .viewer-title{color:var(--text); font-weight:600}
+    .viewer-body{position:relative; overflow:auto; background:var(--code-bg); height:100%;}
+    pre{margin:0; padding:14px 16px; overflow:auto; font:13px/1.6 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace; color:#e6edf3;}
+    code{white-space:pre; display:block}
+
+    /* Tiny syntax colors */
+    .tok-comment{color:#8b949e; font-style:italic}
+    .tok-key{color:var(--purple)}
+    .tok-tag{color:var(--red)}
+    .tok-attr{color:var(--yellow)}
+    .tok-str{color:#a5d6ff}
+    .tok-num{color:#79c0ff}
+    .tok-fn{color:#7ee787}
+
+    @media (max-width: 760px){
+      .left-pane{width:55%}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="repo-header">
+      <span class="owner">CS360</span>/<span>computer-graphics</span>
+    </div>
+    <div class="repo-desc">Click a file to preview its source code. Drag the center bar to resize panes.</div>
+
+    <div class="toolbar">
+      <span class="pill">main</span>
+      <span class="pill">assignments</span>
+      <span class="spacer"></span>
+      <span class="pill">Code viewer</span>
+    </div>
+
+    <div class="split" id="split">
+      <!-- LEFT: File list -->
+      <div class="left-pane" id="leftPane" role="navigation" aria-label="File list">
+        <div class="left-header">Files</div>
+
+        <div class="file-head" role="row">
+          <div role="columnheader">Type</div>
+          <div role="columnheader">Name</div>
+        </div>
+
+        <!-- assignment_1 -->
+        <div class="file-row toggle" onclick="toggleFolder('assignment_1')">
+          <div class="icon ico-dir" aria-hidden="true"></div>
+          <div class="name dir"><a href="javascript:void(0)">assignment_1</a></div>
+        </div>
+        <!--<div id="assignment_1" class="children open">-->
+	 <div id="assignment_1" class="children">
+          <div class="file-row" onclick="openFile('assignment_1/scene.html')">
+            <div class="icon ico-html"></div>
+            <div class="name file"><a href="javascript:void(0)">scene.html</a></div>
+          </div>
+          <div class="file-row" onclick="openFile('assignment_1/scene.js')">
+            <div class="icon ico-js"></div>
+            <div class="name file"><a href="javascript:void(0)">scene.js</a></div>
+          </div>
+          <div class="file-row" onclick="openFile('assignment_1/glMatrix-0.9.5.min.js')">
+            <div class="icon ico-js"></div>
+            <div class="name file"><a href="javascript:void(0)">glMatrix-0.9.5.min.js</a></div>
+          </div>
+        </div>
+
+        <!-- assignment_2 -->
+        <div class="file-row toggle" onclick="toggleFolder('assignment_2')">
+          <div class="icon ico-dir"></div>
+          <div class="name dir"><a href="javascript:void(0)">assignment_2</a></div>
+        </div>
+        <div id="assignment_2" class="children">
+          <div class="file-row" onclick="openFile('assignment_2/shading_3d.html')">
+            <div class="icon ico-html"></div>
+            <div class="name file"><a href="javascript:void(0)">shading_3d.html</a></div>
+          </div>
+          <div class="file-row" onclick="openFile('assignment_2/shading_3d.js')">
+            <div class="icon ico-js"></div>
+            <div class="name file"><a href="javascript:void(0)">shading_3d.js</a></div>
+          </div>
+          <div class="file-row" onclick="openFile('assignment_2/glMatrix-0.9.5.min.js')">
+            <div class="icon ico-js"></div>
+            <div class="name file"><a href="javascript:void(0)">glMatrix-0.9.5.min.js</a></div>
+          </div>
+        </div>
+
+        <!-- assignment_3 -->
+        <div class="file-row toggle" onclick="toggleFolder('assignment_3')">
+          <div class="icon ico-dir"></div>
+          <div class="name dir"><a href="javascript:void(0)">assignment_3</a></div>
+        </div>
+        <div id="assignment_3" class="children">
+          <div class="file-row" onclick="openFile('assignment_3/cubemap_rfl.html')">
+            <div class="icon ico-html"></div>
+            <div class="name file"><a href="javascript:void(0)">cubemap_rfl.html</a></div>
+          </div>
+          <div class="file-row" onclick="openFile('assignment_3/texture_map.js')">
+            <div class="icon ico-js"></div>
+            <div class="name file"><a href="javascript:void(0)">texture_map.js</a></div>
+          </div>
+          <div class="file-row" onclick="openFile('assignment_3/glMatrix-0.9.5.min.js')">
+            <div class="icon ico-js"></div>
+            <div class="name file"><a href="javascript:void(0)">glMatrix-0.9.5.min.js</a></div>
+          </div>
+        </div>
+
+        <!-- assignment_4 -->
+        <div class="file-row toggle" onclick="toggleFolder('assignment_4')">
+          <div class="icon ico-dir"></div>
+          <div class="name dir"><a href="javascript:void(0)">assignment_4</a></div>
+        </div>
+        <div id="assignment_4" class="children">
+          <div class="file-row" onclick="openFile('assignment_4/shadow.html')">
+            <div class="icon ico-html"></div>
+            <div class="name file"><a href="javascript:void(0)">shadow.html</a></div>
+          </div>
+          <div class="file-row" onclick="openFile('assignment_4/shadow_map.js')">
+            <div class="icon ico-js"></div>
+            <div class="name file"><a href="javascript:void(0)">shadow_map.js</a></div>
+          </div>
+          <div class="file-row" onclick="openFile('assignment_4/glMatrix-0.9.5.min.js')">
+            <div class="icon ico-js"></div>
+            <div class="name file"><a href="javascript:void(0)">glMatrix-0.9.5.min.js</a></div>
+          </div>
+        </div>
+
+        <!-- assignment_5 -->
+        <div class="file-row toggle" onclick="toggleFolder('assignment_5')">
+          <div class="icon ico-dir"></div>
+          <div class="name dir"><a href="javascript:void(0)">assignment_5</a></div>
+        </div>
+        <div id="assignment_5" class="children">
+          <div class="file-row" onclick="openFile('assignment_5/raytrace.html')">
+            <div class="icon ico-html"></div>
+            <div class="name file"><a href="javascript:void(0)">raytrace.html</a></div>
+          </div>
+          <div class="file-row" onclick="openFile('assignment_5/raytrace.js')">
+            <div class="icon ico-js"></div>
+            <div class="name file"><a href="javascript:void(0)">raytrace.js</a></div>
+          </div>
+        </div>
+      
+        <!-- assignment_6 -->
+        <div class="file-row toggle" onclick="toggleFolder('assignment_6')">
+          <div class="icon ico-dir" aria-hidden="true"></div>
+          <div class="name dir"><a href="javascript:void(0)">assignment_6</a></div>
+        </div>
+        <div id="assignment_6" class="children">
+          <div class="file-row" onclick="openFile('assignment_6/index.html')">
+            <div class="icon ico-html"></div>
+            <div class="name file"><a href="javascript:void(0)">index.html</a></div>
+          </div>
+          <div class="file-row" onclick="openFile('assignment_6/main.js')">
+            <div class="icon ico-js"></div>
+            <div class="name file"><a href="javascript:void(0)">main.js</a></div>
+          </div>
+        </div>
+	</div>
+
+      <!-- DRAG HANDLE -->
+      <div class="handle" id="dragHandle" title="Drag to resize"></div>
+
+      <!-- RIGHT: Code preview -->
+      <div class="right-pane" role="region" aria-label="Code preview">
+        <div class="viewer-head">
+          <span class="viewer-title" id="fileTitle">Select a file to preview</span>
+          <span class="spacer" style="flex:1"></span>
+          <button id="openBtn" class="pill" style="cursor:not-allowed; opacity:.6" disabled>View in Browser</button>
+        </div>
+        <div class="viewer-body">
+          <pre><code id="codeBlock"><span class="tok-comment"># Source preview appears here. Click a file on the left.</span>
+<span class="tok-comment"># Open a html file to enable 'View in Browser' option.</span></code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleFolder(id){
+      const el = document.getElementById(id);
+      el.classList.toggle('open');
+    }
+
+    let currentPath = null;
+
+    async function openFile(path){
+      currentPath = path;
+      document.getElementById('fileTitle').textContent = path;
+      const codeEl = document.getElementById('codeBlock');
+      codeEl.textContent = 'Loading...';
+
+      const ext = path.split('.').pop().toLowerCase();
+      const btn = document.getElementById('openBtn');
+      const isHtml = (ext === 'html' || ext === 'htm');
+      btn.disabled = !isHtml;
+      btn.style.cursor = isHtml ? 'pointer' : 'not-allowed';
+      btn.style.opacity = isHtml ? '1' : '.6';
+
+      try{
+        const resp = await fetch(path, {cache: 'no-cache'});
+        if(!resp.ok) throw new Error('HTTP ' + resp.status);
+        let text = await resp.text();
+        const highlighted = highlight(text, ext);
+        document.getElementById('codeBlock').innerHTML = highlighted;
+      }catch(err){
+        document.getElementById('codeBlock').textContent = 'Error loading file: ' + err.message;
+      }
+    }
+
+    // Open current HTML file in a new tab safely
+    const openBtn = document.getElementById('openBtn');
+    openBtn.addEventListener('click', () => {
+      if (!currentPath) return;
+      const ext = currentPath.split('.').pop().toLowerCase();
+      if (ext !== 'html' && ext !== 'htm') return;
+
+      // Use anchor + target with noopener for security
+      const a = document.createElement('a');
+      a.href = currentPath;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      // Alternative: window.open(currentPath, '_blank', 'noopener'); [1]
+    });
+
+    function escapeHtml(s){
+      return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    }
+    function highlight(src, ext){
+      let s = escapeHtml(src);
+
+      if(ext === 'html' || ext === 'htm'){
+        s = s.replace(/&lt;!--([\s\S]*?)--&gt;/g, '<span class="tok-comment">&lt;!--$1--&gt;</span>');
+        s = s.replace(/(&lt;\/?)([a-zA-Z0-9\-]+)(\b)/g, '$1<span class="tok-tag">$2</span>$3');
+        s = s.replace(/([a-zA-Z\-\:]+)=(&quot;.*?&quot;|'.*?')/g, '<span class="tok-attr">$1</span>=<span class="tok-str">$2</span>');
+        return s;
+      }
+      if(ext === 'js'){
+        s = s.replace(/(\/\/.*$)/gm, '<span class="tok-comment">$1</span>');
+        s = s.replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="tok-comment">$1</span>');
+        s = s.replace(/(['"`])(?:\\.|(?!\1).)*\1/g, m => `<span class="tok-str">${m}</span>`);
+        s = s.replace(/\b(\d+(\.\d+)?|\.\d+)\b/g, '<span class="tok-num">$1</span>');
+        s = s.replace(/\b(const|let|var|function|return|if|else|for|while|class|new|import|from|export|extends|super|this)\b/g, '<span class="tok-key">$1</span>');
+        s = s.replace(/\b([A-Za-z_]\w*)\s*(?=\()/g, '<span class="tok-fn">$1</span>');
+        return s;
+      }
+      return s; // default
+    }
+
+    // Draggable split handle (mouse + touch)
+    (function(){
+      const left = document.getElementById('leftPane');
+      const handle = document.getElementById('dragHandle');
+      const split = document.getElementById('split');
+      let dragging = false;
+
+      const onDown = (e) => {
+        dragging = true;
+        handle.classList.add('dragging');
+        document.body.style.userSelect = 'none';
+      };
+      const onMove = (e) => {
+        if(!dragging) return;
+        const point = e.touches ? e.touches : e;
+        const rect = split.getBoundingClientRect();
+        const x = Math.min(Math.max(point.clientX - rect.left, 180), rect.width - 240);
+        const pct = (x / rect.width) * 100;
+        left.style.width = pct + '%';
+      };
+      const onUp = () => {
+        dragging = false;
+        handle.classList.remove('dragging');
+        document.body.style.userSelect = '';
+      };
+      handle.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      handle.addEventListener('touchstart', onDown, {passive:true});
+      window.addEventListener('touchmove', onMove, {passive:false});
+      window.addEventListener('touchend', onUp);
+    })();
+  </script>
+</body>
+</html>

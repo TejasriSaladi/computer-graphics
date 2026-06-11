@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="content-type" content="text/html; charset=ISO-8859-1" />
+  <title>Shadow Mapping with Rasterization</title>
+  <script src="glMatrix-0.9.5.min.js" defer></script>
+  <script src="shadow_map.js" defer></script>
+  <script defer>
+    window.addEventListener('load', () => {
+      if (typeof webGLStart === 'function') {
+        webGLStart();
+      }
+    });
+  </script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background: #f5f5f5;
+    }
+    .container {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      height: 100vh;
+      padding: 0;
+    }
+    .scene-panel {
+      flex: 0 0 auto;
+      margin-left: 20px;
+      margin-top: 40px;
+      text-align: left;
+    }
+    .control-panel {
+      flex: 0 0 320px;
+      margin: 40px 0 0 40px;
+      padding: 24px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+    }
+    .control-panel label {
+      font-size: 15px;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .slider-row {
+      margin-bottom: 32px;
+      margin-top: 5px;
+    }
+    .checkbox-row {
+      margin-bottom: 20px;
+      margin-top: 10px;
+    }
+    .big-checkbox {
+      width: 15px;
+      height: 15px;
+      transform: scale(1.6);  
+      accent-color: #2962ff; 
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+    canvas {
+      display: block;
+      margin: 0;
+      border: 2px solid #444;
+      background: #fff;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    h1 {
+      margin: 15px 0 0 22px;
+      text-align: left;
+      font-size: 2em;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="scene-panel">
+      <canvas id="mapping" width="600" height="600"></canvas>
+    </div>
+    <div class="control-panel">
+      <div class="slider-row">
+        <label for="slider" style="font-size: 1.2em;">Control Light Position:</label>
+        <input
+          type="range"
+          id="slider"
+          min="-15"
+          max="15"
+          value="3"
+          autocomplete="on"
+        />
+      </div>
+      <div class="checkbox-row">
+        <label for="check_box" style="display: inline; font-size: 1.2em;">
+          <input type="checkbox" id="check_box" class="big-checkbox"/>
+          Animate
+        </label>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
